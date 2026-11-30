@@ -9,7 +9,7 @@ import generateRSSFeed from '@/utils/rss';
 
 export default function Home() {
   return (
-    <Layout localeKey="default" showBanner={true}>
+    <Layout localeKey="default">
       <Hero />
       <About />
       <Benefits />
