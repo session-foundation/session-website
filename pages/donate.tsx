@@ -468,11 +468,7 @@ export default function Donate(): ReactElement {
   const t = useTranslations('donate');
 
   return (
-    <Layout
-      localeKey="donate"
-      metadata={METADATA.DONATE_PAGE}
-      hideCommunityNotice={true}
-    >
+    <Layout localeKey="donate" metadata={METADATA.DONATE_PAGE} hideCommunityNotice={true}>
       <div className="wrap flex w-screen flex-row flex-wrap pb-10 md:pb-28">
         <HeroContainer className="md:mb-4 lg:mt-16 2xl:mx-0 2xl:mt-16 2xl:ml-auto 2xl:max-w-5xl 2xl:pb-0 2xl:pl-[180px]">
           <div className="mb-8 w-full md:mb-10">
