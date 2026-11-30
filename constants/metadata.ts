@@ -72,17 +72,6 @@ const METADATA = {
       ALT: 'Mysterious man on the phone. Heading is Use Session.',
     },
   },
-  DONATE_PAGE: {
-    TYPE: 'article',
-    DESCRIPTION:
-      'Donate | Session is an end-to-end encrypted messenger that removes sensitive metadata collection for all operating systems.',
-    OG_IMAGE: {
-      URL: '/assets/images/session-hero.png',
-      WIDTH: 1024,
-      HEIGHT: 1024,
-      ALT: 'Read appeal',
-    },
-  },
   FAQ_PAGE: {
     TYPE: 'FAQPage',
     DESCRIPTION:

@@ -5,30 +5,13 @@ const isDev = process.env.NODE_ENV === 'development';
 const baseCsp = (isDev) =>
   [
     "default-src 'self'",
-    `script-src 'self' ${isDev ? "'unsafe-eval' 'unsafe-inline'" : "'unsafe-inline'"} *.ctfassets.net *.youtube.com *.twitter.com donorbox.org`,
-    "child-src 'self' *.ctfassets.net *.youtube.com player.vimeo.com *.twitter.com donorbox.org",
+    `script-src 'self' ${isDev ? "'unsafe-eval' 'unsafe-inline'" : "'unsafe-inline'"} *.ctfassets.net *.youtube.com *.twitter.com`,
+    "child-src 'self' *.ctfassets.net *.youtube.com player.vimeo.com *.twitter.com",
     "style-src 'self' 'unsafe-inline' *.googleapis.com",
     "img-src 'self' blob: data: *.ctfassets.net *.youtube.com *.twitter.com",
     "media-src 'self' *.youtube.com",
     'connect-src *',
     "font-src 'self' blob: data: fonts.gstatic.com maxcdn.bootstrapcdn.com",
-    "worker-src 'self' blob:",
-  ].join('; ');
-
-// Donate page uses a wide-open CSP — Donorbox dynamically loads PayPal, Stripe,
-// Google Maps, reCAPTCHA, FingerprintJS and other SDKs at runtime that are
-// impossible to fully enumerate. We lock down only what we can safely restrict
-// (no arbitrary workers, no data: scripts) and leave the rest open.
-const donateCsp = (isDev) =>
-  [
-    'default-src *',
-    `script-src * 'unsafe-inline' ${isDev ? "'unsafe-eval'" : ''}`,
-    "style-src * 'unsafe-inline'",
-    'img-src * blob: data:',
-    'font-src * blob: data:',
-    'frame-src *',
-    'connect-src *',
-    'child-src * blob:',
     "worker-src 'self' blob:",
   ].join('; ');
 
@@ -52,6 +35,12 @@ const redirects = [
     source: '/f-droid',
     destination: 'https://fdroid.getsession.org/',
     permanent: true,
+  },
+  // Released apps and old blog posts still link to /donate.
+  {
+    source: '/donate',
+    destination: '/',
+    permanent: false,
   },
 ];
 
@@ -244,15 +233,6 @@ const nextConfig = {
             value: 'application/rss+xml',
           },
         ],
-      },
-      // ── /donate: CSP disabled — Donorbox + PayPal require too many third-party origins ──
-      {
-        source: '/donate',
-        headers: [{ key: 'Content-Security-Policy', value: '' }],
-      },
-      {
-        source: '/:locale/donate',
-        headers: [{ key: 'Content-Security-Policy', value: '' }],
       },
     ];
   },
