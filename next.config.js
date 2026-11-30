@@ -36,6 +36,12 @@ const redirects = [
     destination: 'https://fdroid.getsession.org/',
     permanent: true,
   },
+  // Released apps and old blog posts still link to /donate.
+  {
+    source: '/donate',
+    destination: '/',
+    permanent: false,
+  },
 ];
 
 const isTranslateMode = process.env.NEXT_PUBLIC_TRANSLATION_MODE === 'true';
