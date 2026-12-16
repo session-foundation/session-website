@@ -4,6 +4,7 @@ import CustomHead from '@/components/CustomHead';
 import Footer from '@/components/navigation/Footer';
 import Nav from '@/components/navigation/Nav';
 import EmailSignup from '@/components/sections/EmailSignup';
+import Banner from '@/components/ui/Banner';
 import type { IMetadata } from '@/constants/metadata';
 
 interface Props {
@@ -31,6 +32,7 @@ export default function Layout({
         metadata={metadata}
         structuredData={structuredData}
       />
+      <Banner />
       <Nav />
       <main className="overflow-x-hidden">{children}</main>
       <EmailSignup hideCommunityNotice={hideCommunityNotice} />
