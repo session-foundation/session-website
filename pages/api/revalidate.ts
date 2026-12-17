@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { createClient } from 'contentful';
 import type { NextApiRequest, NextApiResponse } from 'next';
 import nextConfig from 'next.config';
@@ -109,11 +110,11 @@ async function pathsToRevalidate(
   }
   if (contentType === 'post') {
     const info = await entryInfo(payload);
-    // The home page regenerates the RSS feed.
-    const paths = [...localizedPaths(''), ...localizedPaths('blog')];
+    // `/` regenerates the RSS feed. Posts are prebuilt in the default locale only, but the
+    // language picker gets the other locales built on request, and ISR caches them too.
+    const paths = ['/', ...localizedPaths('blog')];
     if (info?.slug) {
-      // Posts are built for the default locale only; other locales are built on request.
-      paths.push(`/${info.slug}`);
+      paths.push(...localizedPaths(info.slug));
     }
     paths.push(...(await tagPaths(info?.tagIds ?? [])));
     return paths;
@@ -121,11 +122,20 @@ async function pathsToRevalidate(
   return null;
 }
 
+// Hashing first gives timingSafeEqual equal lengths.
+function secretMatches(given: string | string[] | undefined, secret: string): boolean {
+  if (typeof given !== 'string') {
+    return false;
+  }
+  const digest = (value: string) => createHash('sha256').update(value).digest();
+  return timingSafeEqual(digest(given), digest(secret));
+}
+
 /**
  * Contentful webhook: on publish, unpublish or delete of an entry, regenerates the pages showing it.
  *
- * Contentful POSTs to https://<domain>/api/revalidate?secret=<WEBHOOK_SECRET>, with the topics
- * Entry publish, unpublish and delete.
+ * Contentful POSTs to https://<domain>/api/revalidate with the header `x-webhook-secret: <WEBHOOK_SECRET>`,
+ * on the topics Entry publish, unpublish and delete.
  */
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'POST') {
@@ -136,7 +146,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   if (!secret) {
     return res.status(503).json({ message: 'Webhook revalidation is not configured' });
   }
-  if (req.query.secret !== secret) {
+  if (!secretMatches(req.headers['x-webhook-secret'], secret)) {
     return res.status(401).json({ message: 'Invalid token' });
   }
 
